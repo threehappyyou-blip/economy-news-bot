@@ -1,0 +1,71 @@
+name: Update Cornerstone Posts (manual)
+
+# 손으로 실행할 때만 돌아갑니다. 정해진 시간에 저절로 돌지 않습니다.
+# check   : 사이트를 바꾸지 않고 점검만 합니다 (기본값).
+# apply   : 대표 글을 같은 주소 그대로 갱신하고 저장을 확인한 뒤, 중복 글을 301로 연결하고 임시글로 돌립니다.
+# restore : apply 실행이 남긴 백업으로 되돌립니다. backup_run_id에 그 apply 실행의 번호를 넣습니다.
+#           apply를 여러 번 했다면 실행마다 한 번씩 되돌립니다. 남은 것이 있으면 실패로 끝나며 알려 줍니다.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'check = 점검만 / apply = 실제 반영 / restore = 되돌리기'
+        required: true
+        default: 'check'
+        type: choice
+        options:
+          - 'check'
+          - 'apply'
+          - 'restore'
+      backup_run_id:
+        description: 'restore일 때만: 되돌릴 apply 실행의 번호 (실행 주소 끝 숫자)'
+        required: false
+        default: ''
+      only_slug:
+        description: 'check, apply에서 글 하나만 할 때: 그 대표 글의 주소 이름 (비우면 전부, restore는 비워 둠)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: update-cornerstones
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Install
+        run: pip install requests cloudscraper
+      - name: Get the backup to restore
+        if: ${{ github.event.inputs.mode == 'restore' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: cornerstone-backup-${{ github.event.inputs.backup_run_id }}
+          path: backup/
+          run-id: ${{ github.event.inputs.backup_run_id }}
+          github-token: ${{ github.token }}
+      - name: Run
+        env:
+          PYTHONUNBUFFERED: "1"
+          WP_URL: ${{ secrets.WP_URL }}
+          WP_USERNAME: ${{ secrets.WP_USERNAME }}
+          WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+          MODE: ${{ github.event.inputs.mode }}
+          ONLY_SLUG: ${{ github.event.inputs.only_slug }}
+        run: python tools/update_cornerstones.py
+      - name: Keep backup of the old posts
+        if: ${{ always() && github.event.inputs.mode == 'apply' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: cornerstone-backup-${{ github.run_id }}
+          path: backup/
+          if-no-files-found: ignore
+          retention-days: 90
