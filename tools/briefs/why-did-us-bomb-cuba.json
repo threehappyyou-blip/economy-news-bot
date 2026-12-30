@@ -1,0 +1,141 @@
+{
+ "order": 1,
+ "slug": "why-did-us-bomb-cuba",
+ "topic": "cuba-strike",
+ "title": "Why Did the U.S. Bomb Cuba? 4 Explanations, Put to the Test",
+ "excerpt": "Drones, regime change, votes or cobalt? We compared four explanations for the U.S. strike on Cuba and what would prove each one.",
+ "as_of": "2026-12-30",
+ "approved": true,
+ "image": "why-did-us-bomb-cuba.jpg",
+ "alt": "Simplified map of Key West, Florida and Havana, Cuba, with the words 32 bombs, one shipyard",
+ "lead": "Around 3 a.m. on Monday, explosions woke people in Havana. U.S. jets had dropped 32 bombs on a naval shipyard. “We’re not finished,” Trump said that day. One day later he was talking about “extremely good talks.” So what does he really want? Here are four explanations, and how well each one holds up.",
+ "compare": [
+  {
+   "heading": "Was it really about drones?",
+   "short": "Drones",
+   "verdict": "Partly backed. The danger to the U.S. mainland is in doubt.",
+   "settle": "Evidence that people outside the U.S. government can check.",
+   "for": [
+    {
+     "name": "Defense One",
+     "url": "https://www.defenseone.com/threats/2026/12/us-intelligence-flagged-cubas-drone-program-havana-strike-dni-says/418000/",
+     "text": "The U.S. intelligence chief pointed to purchases “from around the globe” tied to Cuba’s drone program."
+    },
+    {
+     "name": "Fox News",
+     "url": "https://www.foxnews.com/world/us-strike-cuba-shipyard-crushed-iran-style-drone-blockade-florida-strait-expert-says",
+     "text": "The CEO of a drone company said the factory was the real danger, because it could have led to mass production near a busy shipping lane."
+    }
+   ],
+   "against": [
+    {
+     "name": "ABC Australia",
+     "url": "https://www.abc.net.au/news/2026-12-29/did-cubas-weapons-pose-threat-to-us-drone-missile-capabilities/107542212",
+     "text": "One professor at Sweden’s defense university compared the gear in the released photos to a “garage experiment.”"
+    },
+    {
+     "name": "Press conference transcript",
+     "url": "https://www.rev.com/transcripts/trump-holds-press-conference-on-cuba-strikes",
+     "text": "Trump himself said they did not find a statement that Cuba would attack, only a strong sign that something would happen “at some point.”"
+    }
+   ]
+  },
+  {
+   "heading": "Does he want Cuba’s leaders out?",
+   "short": "Removing Cuba’s leaders",
+   "verdict": "Backed by Trump’s own words, but the strike was small.",
+   "settle": "A second strike, or top leaders leaving under a deal.",
+   "for": [
+    {
+     "name": "Press conference transcript",
+     "url": "https://www.rev.com/transcripts/trump-holds-press-conference-on-cuba-strikes",
+     "text": "“We may go all the way,” Trump said."
+    },
+    {
+     "name": "France 24 live updates",
+     "url": "https://www.france24.com/en/americas/20261230-live-trump-says-washington-is-having-extremely-good-talks-with-cuba",
+     "text": "On Tuesday he said he ordered the bombing partly to “drive communism out of our hemisphere.”"
+    },
+    {
+     "name": "AFP, via France 24",
+     "url": "https://www.france24.com/en/live-news/20261228-us-strikes-cross-rubicon-in-cuba-pressure-as-uncertainty-grows",
+     "text": "One researcher thinks the aim may be to push several top leaders toward exile."
+    }
+   ],
+   "against": [
+    {
+     "name": "BBC, via El Nacional, in Spanish",
+     "url": "https://www.elnacional.com/2026/12/analisis-bbc-trump-opto-por-un-ataque-limitado-contra-cuba-pero-lo-que-viene-ahora-es-incierto/",
+     "text": "Trump picked the most limited military option he had."
+    },
+    {
+     "name": "CBS News",
+     "url": "https://www.cbsnews.com/live-updates/cuba-us-strikes-trump-un-world-response/",
+     "text": "Secretary of State Marco Rubio said the U.S. does not want “domination,” only a Cuba where people choose their leaders."
+    }
+   ]
+  },
+  {
+   "heading": "Is it about votes?",
+   "short": "Politics at home",
+   "verdict": "The timing fits. We saw nothing stronger than that.",
+   "settle": "Records showing when, and why, the date was picked.",
+   "for": [
+    {
+     "name": "elDiario.es, in Spanish",
+     "url": "https://www.eldiario.es/internacional/pretende-trump-ataque-ilegal-cuba_129_13762365.html",
+     "text": "An opinion piece argues Trump needed a show of strength before the new Congress starts on January 3."
+    }
+   ],
+   "against": [
+    {
+     "name": "Press conference transcript",
+     "url": "https://www.rev.com/transcripts/trump-holds-press-conference-on-cuba-strikes",
+     "text": "Asked if he felt pressure to act before Democrats took over, Trump said, “No, it had no impact on us.”"
+    },
+    {
+     "name": "BBC, via El Nacional, in Spanish",
+     "url": "https://www.elnacional.com/2026/12/analisis-bbc-trump-opto-por-un-ataque-limitado-contra-cuba-pero-lo-que-viene-ahora-es-incierto/",
+     "text": "Voter anger over the Iran war already hurt his party, so another strike is a political risk."
+    }
+   ]
+  },
+  {
+   "heading": "Is it about metal?",
+   "short": "Cobalt and nickel",
+   "verdict": "Weakest. Someone could gain, but we saw no proof it drove the strike.",
+   "settle": "A document linking the mine deal to the strike.",
+   "for": [
+    {
+     "name": "Seoul Economic Daily",
+     "url": "https://en.sedaily.com/world/2026/12/29/cuba-strikes-over-minerals-trump-faces-new-conflict-of",
+     "text": "Cuba has about 4% of the world’s known cobalt, a battery metal. A Trump ally signed an early deal for 55% of a Canadian company that helps run Cuba’s biggest nickel and cobalt mine. Critics call that a conflict of interest."
+    }
+   ],
+   "against": [
+    {
+     "name": "PBS",
+     "url": "https://www.pbs.org/newshour/world/what-we-know-about-the-u-s-military-strike-on-cuba",
+     "text": "The administration says the target was weapons. In what we read, no one in it named minerals as a reason."
+    }
+   ]
+  }
+ ],
+ "sections": [],
+ "note": "More than one reason can be true at once. Cuba’s president says the drones never posed a threat to the U.S. The UN chief called the strikes a violation of international law, and Britain said it could not support them. In Havana, a teacher living near the shipyard asked, “What did we do to deserve this?”",
+ "question": "Which one do you believe?",
+ "sources": [
+  {
+   "name": "France 24 live updates",
+   "url": "https://www.france24.com/en/americas/20261230-live-trump-says-washington-is-having-extremely-good-talks-with-cuba"
+  },
+  {
+   "name": "AP, via PBS",
+   "url": "https://www.pbs.org/newshour/world/awoken-by-the-sounds-of-explosions-of-u-s-attack-cubans-fear-what-will-come-next"
+  },
+  {
+   "name": "CBS News",
+   "url": "https://www.cbsnews.com/live-updates/cuba-us-strikes-trump-un-world-response/"
+  }
+ ]
+}

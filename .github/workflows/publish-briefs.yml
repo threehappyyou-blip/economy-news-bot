@@ -1,0 +1,55 @@
+name: Publish News Briefs (manual)
+
+# 손으로 실행할 때만 돌아갑니다. 정해진 시간에 저절로 돌지 않습니다.
+# check    : 사이트를 바꾸지 않고 점검만 하고, 언제 올라갈지 보여 줍니다 (기본값).
+# schedule : 승인된 글("approved": true)만 새 글로 예약합니다. 하루 최대 2개, 4시간 이상 간격입니다.
+# cancel   : 아직 공개되지 않은 예약 글을 임시글로 돌립니다.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'check = 점검만 / schedule = 예약 발행 / cancel = 예약 취소'
+        required: true
+        default: 'check'
+        type: choice
+        options: ['check', 'schedule', 'cancel']
+      per_day:
+        description: '하루에 올릴 최대 개수'
+        required: true
+        default: '2'
+        type: choice
+        options: ['1', '2']
+      start:
+        description: 'slot = 뉴욕 8시/12시30분/17시30분 / now = 첫 글을 약 10분 뒤'
+        required: true
+        default: 'slot'
+        type: choice
+        options: ['slot', 'now']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-briefs
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install
+        run: pip install requests cloudscraper tzdata
+      - name: Run
+        env:
+          PYTHONUNBUFFERED: "1"
+          WP_URL: ${{ secrets.WP_URL }}
+          WP_USERNAME: ${{ secrets.WP_USERNAME }}
+          WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+          MODE: ${{ github.event.inputs.mode }}
+          PER_DAY: ${{ github.event.inputs.per_day }}
+          START: ${{ github.event.inputs.start }}
+        run: python tools/publish_briefs.py
