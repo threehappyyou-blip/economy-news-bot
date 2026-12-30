@@ -4,15 +4,16 @@ name: Publish News Briefs (manual)
 # check    : 사이트를 바꾸지 않고 점검만 하고, 언제 올라갈지 보여 줍니다 (기본값).
 # schedule : 승인된 글("approved": true)만 새 글로 예약합니다. 하루 최대 2개, 4시간 이상 간격입니다.
 # cancel   : 아직 공개되지 않은 예약 글을 임시글로 돌립니다.
+# restyle  : 이 도구로 올린 글의 모양만 고칩니다. 글자나 링크가 하나라도 바뀌면 멈춥니다.
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'check = 점검만 / schedule = 예약 발행 / cancel = 예약 취소'
+        description: 'check = 점검만 / schedule = 예약 발행 / cancel = 예약 취소 / restyle = 모양만 고치기'
         required: true
         default: 'check'
         type: choice
-        options: ['check', 'schedule', 'cancel']
+        options: ['check', 'schedule', 'cancel', 'restyle']
       per_day:
         description: '하루에 올릴 최대 개수'
         required: true

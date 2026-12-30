@@ -40,7 +40,7 @@ LABELS = {"what": "Possible reason", "verdict": "How it holds up so far (our rea
 
 
 def compare_html(rows, labels):
-    cell = "border-top:1px solid #b9cdd3;padding:12px 12px 12px 0;vertical-align:top;text-align:left;"
+    cell = "border-top:1px solid #b9cdd3;padding:12px;vertical-align:top;text-align:left;"
     out = ['<table style="width:100%;border-collapse:collapse;margin:24px 0;">',
            f'<tr><th style="{cell}">{esc(labels["what"])}</th><th style="{cell}">{esc(labels["verdict"])}</th></tr>']
     out += [f'<tr><td style="{cell}"><strong>{esc(c["short"])}</strong></td><td style="{cell}">{esc(c["verdict"])}</td></tr>' for c in rows] + ["</table>"]
@@ -53,9 +53,10 @@ def compare_html(rows, labels):
     return out
 
 
-def render(b, earlier=None):
+def render(b, earlier=None, image=None):
     day = dt.date.fromisoformat(b["as_of"])
     font = "font-family:system-ui,-apple-system,'Segoe UI',sans-serif;"
+    top = [f'<img src="{esc(image)}" alt="{esc(b["alt"])}" width="1200" height="675" style="display:block;width:100%;height:auto;margin:0 0 24px;">'] if image else []
     out = [f'<p style="{font}font-size:14px;font-weight:700;color:#0f4c5c;">News brief. What we know as of {day:%B} {day.day}, {day.year}</p>',
            f'<p style="font-size:21px;line-height:1.6;">{esc(b["lead"])}</p>']
     out += compare_html(b["compare"], {**LABELS, **b.get("labels", {})}) if b.get("compare") else []
@@ -69,7 +70,7 @@ def render(b, earlier=None):
         out.append(f'<p>Also on this story: <a href="{esc(earlier[1])}">{esc(earlier[0])}</a></p>')
     links = ", ".join(f'<a href="{esc(s["url"])}">{esc(s["name"])}</a>' for s in b["sources"])
     out.append(f'<p style="{font}font-size:14px;color:#47606a;">Also read for this brief: {links}. These are possibilities, not settled facts, and the story may have changed since.</p>')
-    return "<!-- wp:html -->\n" + "\n".join(out) + "\n<!-- /wp:html -->"
+    return "<!-- wp:html -->\n" + "\n".join(['<div style="max-width:760px;margin:0 auto;">'] + top + out + ["</div>"]) + "\n<!-- /wp:html -->"
 
 
 def text_of(b):
@@ -161,6 +162,36 @@ class Site:
         return s.get("posts?per_page=100&orderby=date&order=desc&status=publish,future&context=edit")
 
 
+def words(page):
+    """Only what a reader sees as text and where links go, without layout."""
+    text = html.unescape(re.sub(r"<!--.*?-->|<[^>]+>", " ", page or ""))
+    return re.sub(r"\s+", " ", text).strip(), re.findall(r'href="([^"]+)"', page or "")
+
+
+def restyle(site, briefs):
+    """New layout for briefs this tool already put on the site. Refuses if a single word or link would change."""
+    todo = []
+    for b in briefs:
+        here = site.by_slug(b["slug"]) if b.get("approved") is True else []
+        if not here: print(f"SKIP     {b['slug']}: not on the site"); continue
+        p = here[0]
+        if len(here) > 1 or p["status"] not in ("publish", "future"): raise Stop(f"{b['slug']}: not in a state to restyle. Nothing was changed.")
+        image = (site.get(f"media/{p['featured_media']}") if p.get("featured_media") else {}).get("source_url")
+        if not image: raise Stop(f"{b['slug']}: no image found. Nothing was changed.")
+        body = render(b, image=image)
+        if words(body) != words(p["content"]["raw"]): raise Stop(f"{b['slug']}: the words on the site are different. Nothing was changed.")
+        if body == p["content"]["raw"]: print(f"SAME     {b['slug']}"); continue
+        todo.append((b, p, body))
+    for b, p, body in todo:
+        site.post(f"posts/{p['id']}", {"content": body})
+        now = site.get(f"posts/{p['id']}?context=edit")
+        if now["content"]["raw"].strip() != body or any(now[k] != p[k] for k in ("status", "date_gmt", "slug", "title", "featured_media")):
+            site.post(f"posts/{p['id']}", {"content": p["content"]["raw"]})
+            raise Stop(f"{b['slug']}: the site did not save it as asked. The old page was put back. Check it in WordPress.")
+        print(f"RESTYLED {b['slug']} ({now['status']})")
+    return 0
+
+
 def when(p):
     return dt.datetime.fromisoformat(p["date_gmt"]).replace(tzinfo=UTC)
 
@@ -194,12 +225,14 @@ def load():
 def main(now=None):
     mode = (os.environ.get("MODE") or "check").strip().lower()
     per_day = min(int(os.environ.get("PER_DAY") or 2), HARD_MAX)
-    if mode not in ("check", "schedule", "cancel") or per_day < 1:
-        raise Stop("Use MODE check, schedule or cancel, and PER_DAY 1 to 2.")
+    if mode not in ("check", "schedule", "cancel", "restyle") or per_day < 1:
+        raise Stop("Use MODE check, schedule, cancel or restyle, and PER_DAY 1 to 2.")
     fake = os.environ.get("BRIEFS_TEST_NOW")
     now = dt.datetime.fromisoformat(fake) if fake else dt.datetime.now(UTC)
     site, briefs, failed = Site(), load(), 0
 
+    if mode == "restyle":
+        return restyle(site, briefs)
     if mode == "cancel":
         for b in briefs:
             for p in site.by_slug(b["slug"]):
@@ -252,7 +285,7 @@ def main(now=None):
                           extra={"Content-Disposition": f'attachment; filename="{b["image"]}"', "Content-Type": "image/jpeg"})
         if not media or not media.get("id"): raise Stop(f"{b['slug']}: image upload failed. This brief and later ones were not created.")
         site.post(f"media/{media['id']}", {"alt_text": b["alt"]})
-        body = render(b, earlier if earlier and earlier[2] == b["topic"] else None)
+        body = render(b, earlier if earlier and earlier[2] == b["topic"] else None, media.get("source_url"))
         made = site.post("posts", {"title": b["title"], "slug": b["slug"], "content": body, "excerpt": b["excerpt"], "status": "future",
                                    "date_gmt": f"{t:%Y-%m-%dT%H:%M:%S}", "categories": [cat_id], "featured_media": media["id"]})
         pid, p = (made or {}).get("id"), None
