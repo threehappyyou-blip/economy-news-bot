@@ -16,7 +16,7 @@ from zoneinfo import ZoneInfo
 HERE = os.path.dirname(os.path.abspath(__file__))
 FOLDER = os.environ.get("BRIEFS_DIR", os.path.join(HERE, "briefs"))
 ET, UTC = ZoneInfo("America/New_York"), dt.timezone.utc
-SLOTS = ((8, 0), (12, 30), (17, 30))  # U.S. Eastern
+SLOTS = ((8, 0), (12, 30), (18, 0))  # U.S. Eastern
 HARD_MAX, GAP = 2, dt.timedelta(hours=4)
 MAX_AGE = dt.timedelta(days=1)
 CATEGORY = ("News Briefs", "news-briefs")

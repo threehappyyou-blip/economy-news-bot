@@ -20,7 +20,7 @@ on:
         type: choice
         options: ['1', '2']
       start:
-        description: 'slot = 뉴욕 8시/12시30분/17시30분 / now = 첫 글을 약 10분 뒤'
+        description: 'slot = 뉴욕 8시/12시30분/18시 / now = 첫 글을 약 10분 뒤'
         required: true
         default: 'slot'
         type: choice

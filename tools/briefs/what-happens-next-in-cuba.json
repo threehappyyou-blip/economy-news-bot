@@ -1,0 +1,179 @@
+{
+ "order": 2,
+ "slug": "what-happens-next-in-cuba",
+ "topic": "cuba-strike",
+ "title": "What Happens Next in Cuba? A Deal, Another Strike or a Fight in Congress",
+ "excerpt": "Trump says talks are going well. Cuba says it will not kneel. Four things that could happen next, and the signs to watch for.",
+ "as_of": "2026-12-30",
+ "approved": true,
+ "image": "what-happens-next-in-cuba.jpg",
+ "alt": "Quote card: We’re not finished. Donald Trump, December 28, 2026",
+ "lead": "U.S. bombs hit Havana. Thousands of Americans may be stuck in Cuba. And Trump says, “We’re not finished.” Now he calls the talks “extremely good,” while Cuba’s president says his country will not “kneel before the empire.” So what comes next?",
+ "labels": {
+  "what": "What could happen",
+  "verdict": "How it looks now (our read)",
+  "for": "Why it could",
+  "against": "Why it might not",
+  "settle": "Watch for"
+ },
+ "compare": [
+  {
+   "heading": "Could they make a deal?",
+   "short": "A deal",
+   "verdict": "Possible, but the two sides tell different stories.",
+   "settle": "Cuba confirming the talks, or a named place and date.",
+   "for": [
+    {
+     "name": "CBS News",
+     "url": "https://www.cbsnews.com/live-updates/cuba-us-strikes-trump-un-world-response/",
+     "text": "Trump says Secretary of State Marco Rubio is in touch with Cuba “hourly.” Rubio calls it “an important diplomatic initiative.”"
+    }
+   ],
+   "against": [
+    {
+     "name": "PBS",
+     "url": "https://www.pbs.org/newshour/world/what-we-know-about-the-u-s-military-strike-on-cuba",
+     "text": "On Monday, Cuba’s foreign minister said ties with the U.S. were cut and its diplomats must leave. He also flatly denied any talks before, during or after the attack."
+    },
+    {
+     "name": "CNN",
+     "url": "https://www.cnn.com/2026/12/30/politics/live-news/us-cuba-strikes-fallout",
+     "text": "CNN’s reporter in Havana says Cuban officials are now “less willing” to make a deal."
+    }
+   ]
+  },
+  {
+   "heading": "Could the U.S. bomb Cuba again?",
+   "short": "Another strike",
+   "verdict": "Possible. The threat is still open.",
+   "settle": "Trump saying the talks have failed, or any Cuban military response. He says he does not “do deadlines.”",
+   "for": [
+    {
+     "name": "Press conference transcript",
+     "url": "https://www.rev.com/transcripts/trump-holds-press-conference-on-cuba-strikes",
+     "text": "Trump said the U.S. would talk “for a short period of time, but then we’re going to act.”"
+    }
+   ],
+   "against": [
+    {
+     "name": "AFP, via France 24",
+     "url": "https://www.france24.com/en/live-news/20261228-us-strikes-cross-rubicon-in-cuba-pressure-as-uncertainty-grows",
+     "text": "One researcher expects a pause first, to see if the pressure brings political concessions."
+    },
+    {
+     "name": "Al Jazeera",
+     "url": "https://www.aljazeera.com/news/2026/12/29/could-havana-invoke-cubas-war-of-the-whole-people-doctrine",
+     "text": "A wider war could be costly. Cuba’s defense plan calls on every citizen to help resist an invasion. But the article questions how well that would work against air strikes."
+    }
+   ]
+  },
+  {
+   "heading": "Could Congress stop him?",
+   "short": "A fight in Congress",
+   "verdict": "A vote looks likely soon. Actually stopping him would be harder.",
+   "settle": "The first vote, and how many Republicans cross over.",
+   "for": [
+    {
+     "name": "PBS",
+     "url": "https://www.pbs.org/newshour/world/what-we-know-about-the-u-s-military-strike-on-cuba",
+     "text": "Democrats take over Congress on January 3. Hakeem Jeffries, the next House speaker, promised to “immediately advance” a resolution to end the attacks."
+    }
+   ],
+   "against": [
+    {
+     "name": "CBS News, Monday updates",
+     "url": "https://www.cbsnews.com/live-updates/cuba-trump-us-military-strikes-havana/",
+     "text": "Trump could veto it, and most Republicans side with him on the strike."
+    }
+   ]
+  },
+  {
+   "heading": "What about ordinary Cubans?",
+   "short": "A harder life for Cubans",
+   "verdict": "Already a worry. Food and power were short before the bombs.",
+   "settle": "Boats leaving, longer blackouts, more arrests.",
+   "for": [
+    {
+     "name": "AP, via PBS",
+     "url": "https://www.pbs.org/newshour/world/awoken-by-the-sounds-of-explosions-of-u-s-attack-cubans-fear-what-will-come-next",
+     "text": "Power, food, water and medicine were already running short."
+    },
+    {
+     "name": "AFP, via France 24",
+     "url": "https://www.france24.com/en/live-news/20261228-us-strikes-cross-rubicon-in-cuba-pressure-as-uncertainty-grows",
+     "text": "One researcher warns that a mass exodus by sea could quickly become an emergency for the whole region."
+    },
+    {
+     "name": "France 24 live updates",
+     "url": "https://www.france24.com/en/americas/20261230-live-trump-says-washington-is-having-extremely-good-talks-with-cuba",
+     "text": "Cuban authorities have detained at least seven opposition figures since the bombing."
+    }
+   ],
+   "against": [
+    {
+     "name": "France 24 live updates",
+     "url": "https://www.france24.com/en/americas/20261230-live-trump-says-washington-is-having-extremely-good-talks-with-cuba",
+     "text": "Some flights are coming back. Copa Airlines said it would fly to Cuba again from Wednesday, in daylight only."
+    }
+   ]
+  }
+ ],
+ "sections": [
+  {
+   "heading": "How it looks from other countries",
+   "voices": [
+    {
+     "name": "Al Jazeera",
+     "where": "Qatar",
+     "url": "https://www.aljazeera.com/news/2026/12/30/which-countries-support-us-aggression-towards-cuba-and-why",
+     "text": "Argentina and Colombia openly backed the strike. Brazil, Mexico and Canada criticized it together."
+    },
+    {
+     "name": "Euronews",
+     "where": "Europe",
+     "url": "https://www.euronews.com/2026/12/30/china-and-north-korea-criticise-us-attack-on-cuba-as-us-allies-hold-back-condemnation",
+     "text": "China and North Korea condemned the strike. South Korea and Japan did not criticize the U.S. directly, but both asked for diplomacy."
+    }
+   ]
+  },
+  {
+   "heading": "What it means for your money and travel",
+   "voices": [
+    {
+     "name": "AP, via Local 10",
+     "where": "U.S.",
+     "url": "https://www.local10.com/business/2026/12/28/us-stocks-slip-following-us-strikes-on-cuba-pullback-in-big-tech-stocks/",
+     "text": "On Monday the S&P 500 slipped 0.2%, partly because of big tech. Cruise lines fell more, by 1.9% to 3%. Oil prices eased."
+    },
+    {
+     "name": "CNN",
+     "where": "U.S.",
+     "url": "https://www.cnn.com/2026/12/30/americas/americans-stranded-in-cuba-latam-hk-intl",
+     "text": "One rescue group estimates 5,000 to 12,000 Americans may be stranded in Cuba. A couple from Utah said their U.S. credit cards do not work there."
+    },
+    {
+     "name": "Euronews",
+     "where": "Europe",
+     "url": "https://www.euronews.com/2026/12/30/air-europa-halts-madridhavana-flights-until-4-january-after-us-airstrikes-on-cuba",
+     "text": "Spain’s Air Europa canceled its Madrid to Havana flights until January 4. Check with your airline before you go."
+    }
+   ]
+  }
+ ],
+ "note": "Watch what both sides do, not only what they say. Trump’s threat and his praise for the talks might be parts of one bargaining move. Cuba’s tough words might be aimed at its own people too. We do not know yet.",
+ "question": "What do you think comes first, a deal or another strike?",
+ "sources": [
+  {
+   "name": "Why Did the U.S. Bomb Cuba? 4 Explanations (our earlier brief)",
+   "url": "https://warminsight.com/why-did-us-bomb-cuba/"
+  },
+  {
+   "name": "AP, via PBS",
+   "url": "https://www.pbs.org/newshour/world/awoken-by-the-sounds-of-explosions-of-u-s-attack-cubans-fear-what-will-come-next"
+  },
+  {
+   "name": "Press conference transcript",
+   "url": "https://www.rev.com/transcripts/trump-holds-press-conference-on-cuba-strikes"
+  }
+ ]
+}
