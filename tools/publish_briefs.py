@@ -54,7 +54,7 @@ def compare_html(rows, labels):
 
 
 def picture(url, alt, w=1200, h=675):
-    return f'<img src="{esc(url)}" alt="{esc(alt)}" width="{w}" height="{h}" style="display:block;width:100%;height:auto;margin:0 0 24px;">'
+    return f'<img src="{esc(url)}" alt="{esc(alt)}" width="{w}" height="{h}" style="display:block;width:100%;height:auto;aspect-ratio:auto !important;margin:0 0 24px;">'
 
 
 def size(path):
