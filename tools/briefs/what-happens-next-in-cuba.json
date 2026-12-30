@@ -9,6 +9,11 @@
  "image": "what-happens-next-in-cuba.jpg",
  "alt": "Quote card: We’re not finished. Donald Trump, December 28, 2026",
  "lead": "U.S. bombs hit Havana. Thousands of Americans may be stuck in Cuba. And Trump says, “We’re not finished.” Now he calls the talks “extremely good,” while Cuba’s president says his country will not “kneel before the empire.” So what comes next?",
+ "figure": {
+  "image": "what-happens-next-in-cuba-world.jpg",
+  "alt": "World map of reactions. Backed the strike: Argentina, Colombia. Asked for diplomacy without direct criticism: Japan, South Korea. Criticized it: Brazil, Britain, Canada, China, France, Germany, Mexico, North Korea, Russia.",
+  "under": "How it looks from other countries"
+ },
  "labels": {
   "what": "What could happen",
   "verdict": "How it looks now (our read)",

@@ -6,9 +6,13 @@
  "excerpt": "Drones, regime change, votes or cobalt? We compared four explanations for the U.S. strike on Cuba and what would prove each one.",
  "as_of": "2026-12-30",
  "approved": true,
- "image": "why-did-us-bomb-cuba.jpg",
- "alt": "Simplified map of Key West, Florida and Havana, Cuba, with the words 32 bombs, one shipyard",
+ "image": "why-did-us-bomb-cuba-map.jpg",
+ "alt": "Map of Florida and Cuba, about 90 miles apart, with Havana marked and the words 32 bombs, one shipyard, why?",
  "lead": "Around 3 a.m. on Monday, explosions woke people in Havana. U.S. jets had dropped 32 bombs on a naval shipyard. “We’re not finished,” Trump said that day. One day later he was talking about “extremely good talks.” So what does he really want? Here are four explanations, and how well each one holds up.",
+ "figure": {
+  "image": "why-did-us-bomb-cuba-timeline.jpg",
+  "alt": "Timeline, December 28 and 29, 2026. Monday about 3 a.m.: 32 bombs hit a Havana shipyard. Monday: Cuba cuts ties with the U.S. Tuesday: the UN Security Council meets. Tuesday evening: Trump speaks of extremely good talks."
+ },
  "compare": [
   {
    "heading": "Was it really about drones?",

@@ -53,15 +53,31 @@ def compare_html(rows, labels):
     return out
 
 
-def render(b, earlier=None, image=None):
+def picture(url, alt, w=1200, h=675):
+    return f'<img src="{esc(url)}" alt="{esc(alt)}" width="{w}" height="{h}" style="display:block;width:100%;height:auto;margin:0 0 24px;">'
+
+
+def size(path):
+    """Width and height from a JPEG header."""
+    d, i = open(path, "rb").read(), 2
+    while i < len(d) - 9:
+        if d[i] == 0xFF and 0xC0 <= d[i + 1] <= 0xC3: return int.from_bytes(d[i + 7:i + 9], "big"), int.from_bytes(d[i + 5:i + 7], "big")
+        i += 2 + int.from_bytes(d[i + 2:i + 4], "big")
+    raise Stop(f"{os.path.basename(path)}: not a readable JPEG.")
+
+
+def render(b, earlier=None, image=None, figure=None):
     day = dt.date.fromisoformat(b["as_of"])
     font = "font-family:system-ui,-apple-system,'Segoe UI',sans-serif;"
-    top = [f'<img src="{esc(image)}" alt="{esc(b["alt"])}" width="1200" height="675" style="display:block;width:100%;height:auto;margin:0 0 24px;">'] if image else []
+    top = [picture(image, b["alt"])] if image else []
+    fig = picture(figure, b["figure"]["alt"], *size(os.path.join(FOLDER, b["figure"]["image"]))) if figure else ""
     out = [f'<p style="{font}font-size:14px;font-weight:700;color:#0f4c5c;">News brief. What we know as of {day:%B} {day.day}, {day.year}</p>',
            f'<p style="font-size:21px;line-height:1.6;">{esc(b["lead"])}</p>']
+    if fig and not b["figure"].get("under"): out.append(fig)
     out += compare_html(b["compare"], {**LABELS, **b.get("labels", {})}) if b.get("compare") else []
     for s in b.get("sections", []):
         out.append(f'<h2 style="margin:36px 0 8px;">{esc(s["heading"])}</h2>')
+        if fig and b["figure"].get("under") == s["heading"]: out.append(fig)
         for v in s["voices"]:
             out.append(f'<p style="border-top:1px solid #b9cdd3;padding-top:12px;margin:12px 0;line-height:1.6;"><strong><a href="{esc(v["url"])}">{esc(v["name"])}</a></strong> ({esc(v["where"])}): {esc(v["text"])}</p>')
     out.append(f'<p style="background:#e5eef0;padding:16px 18px;margin:28px 0;line-height:1.6;"><strong>Our note:</strong> {esc(b["note"])}</p>')
@@ -101,9 +117,13 @@ def lint(b):
     if "?" not in b["title"] + b["lead"]: bad.append("no question in the title or opening")
     if re.search(r"[\uac00-\ud7a3]", json.dumps(b, ensure_ascii=False)): bad.append("not all English")
     if re.search(r"(?i)\b(breaking|shocking|experts?|analysts?|guaranteed|you won.t believe)\b", t): bad.append("banned word")
-    img = os.path.join(FOLDER, b["image"])
-    if not os.path.isfile(img): bad.append("image file missing")
-    elif open(img, "rb").read(3) != b"\xff\xd8\xff": bad.append("image is not a JPEG")
+    fig = b.get("figure")
+    if fig and not (fig.get("image") and fig.get("alt")): return bad + ["figure needs an image and alt text"]
+    if fig and fig.get("under") and fig["under"] not in [s["heading"] for s in b.get("sections", [])]: bad.append("figure has no such heading to go under")
+    for name in [b["image"]] + ([fig["image"]] if fig else []):
+        img = os.path.join(FOLDER, name)
+        if not os.path.isfile(img): bad.append("image file missing")
+        elif open(img, "rb").read(3) != b"\xff\xd8\xff": bad.append("image is not a JPEG")
     return bad
 
 
@@ -168,6 +188,15 @@ def words(page):
     return re.sub(r"\s+", " ", text).strip(), re.findall(r'href="([^"]+)"', page or "")
 
 
+def upload(site, slug, name, alt):
+    media = site.post("media", data=open(os.path.join(FOLDER, name), "rb").read(),
+                      extra={"Content-Disposition": f'attachment; filename="{name}"', "Content-Type": "image/jpeg"})
+    if not media or not media.get("id") or not media.get("source_url"):
+        raise Stop(f"{slug}: image upload failed. This brief and later ones were not changed.")
+    site.post(f"media/{media['id']}", {"alt_text": alt})
+    return media["id"], media["source_url"]
+
+
 def restyle(site, briefs):
     """New layout for briefs this tool already put on the site. Refuses if a single word or link would change."""
     todo = []
@@ -175,18 +204,25 @@ def restyle(site, briefs):
         here = site.by_slug(b["slug"]) if b.get("approved") is True else []
         if not here: print(f"SKIP     {b['slug']}: not on the site"); continue
         p = here[0]
+        if lint(b): raise Stop(f"{b['slug']}: {'; '.join(lint(b))}. Nothing was changed.")
         if len(here) > 1 or p["status"] not in ("publish", "future"): raise Stop(f"{b['slug']}: not in a state to restyle. Nothing was changed.")
-        image = (site.get(f"media/{p['featured_media']}") if p.get("featured_media") else {}).get("source_url")
-        if not image: raise Stop(f"{b['slug']}: no image found. Nothing was changed.")
-        body = render(b, image=image)
-        if words(body) != words(p["content"]["raw"]): raise Stop(f"{b['slug']}: the words on the site are different. Nothing was changed.")
-        if body == p["content"]["raw"]: print(f"SAME     {b['slug']}"); continue
-        todo.append((b, p, body))
-    for b, p, body in todo:
-        site.post(f"posts/{p['id']}", {"content": body})
+        if words(render(b)) != words(p["content"]["raw"]): raise Stop(f"{b['slug']}: the words on the site are different. Nothing was changed.")
+        todo.append((b, p))
+    for b, p in todo:
+        old = p["content"]["raw"]
+        same = lambda name, url: bool(re.search("/" + re.escape(name.rsplit(".", 1)[0]) + r"(-\d+)?\.jpe?g$", url))
+        cover, image = p.get("featured_media"), (site.get(f"media/{p['featured_media']}") if p.get("featured_media") else {}).get("source_url") or ""
+        if not same(b["image"], image): cover, image = upload(site, b["slug"], b["image"], b["alt"])
+        figure = None
+        if b.get("figure"):
+            figure = next((u for u in re.findall(r'<img src="([^"]+)"', old) if same(b["figure"]["image"], u)), None)
+            if not figure: _, figure = upload(site, b["slug"], b["figure"]["image"], b["figure"]["alt"])
+        body = render(b, None, image, figure)
+        if body == old.strip() and cover == p["featured_media"]: print(f"SAME     {b['slug']}"); continue
+        site.post(f"posts/{p['id']}", {"content": body, "featured_media": cover})
         now = site.get(f"posts/{p['id']}?context=edit")
-        if now["content"]["raw"].strip() != body or any(now[k] != p[k] for k in ("status", "date_gmt", "slug", "title", "featured_media")):
-            site.post(f"posts/{p['id']}", {"content": p["content"]["raw"]})
+        if now["content"]["raw"].strip() != body or any(now[k] != p[k] for k in ("status", "date_gmt", "slug", "title")) or now["featured_media"] != cover:
+            site.post(f"posts/{p['id']}", {"content": old, "featured_media": p["featured_media"]})
             raise Stop(f"{b['slug']}: the site did not save it as asked. The old page was put back. Check it in WordPress.")
         print(f"RESTYLED {b['slug']} ({now['status']})")
     return 0
@@ -285,7 +321,8 @@ def main(now=None):
                           extra={"Content-Disposition": f'attachment; filename="{b["image"]}"', "Content-Type": "image/jpeg"})
         if not media or not media.get("id"): raise Stop(f"{b['slug']}: image upload failed. This brief and later ones were not created.")
         site.post(f"media/{media['id']}", {"alt_text": b["alt"]})
-        body = render(b, earlier if earlier and earlier[2] == b["topic"] else None, media.get("source_url"))
+        figure = upload(site, b["slug"], b["figure"]["image"], b["figure"]["alt"])[1] if b.get("figure") else None
+        body = render(b, earlier if earlier and earlier[2] == b["topic"] else None, media.get("source_url"), figure)
         made = site.post("posts", {"title": b["title"], "slug": b["slug"], "content": body, "excerpt": b["excerpt"], "status": "future",
                                    "date_gmt": f"{t:%Y-%m-%dT%H:%M:%S}", "categories": [cat_id], "featured_media": media["id"]})
         pid, p = (made or {}).get("id"), None
