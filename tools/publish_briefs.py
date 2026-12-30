@@ -66,24 +66,25 @@ def size(path):
     raise Stop(f"{os.path.basename(path)}: not a readable JPEG.")
 
 
-def render(b, earlier=None, image=None, figure=None):
+def render(b, earlier=None, image=None, figures=()):
     day = dt.date.fromisoformat(b["as_of"])
     font = "font-family:system-ui,-apple-system,'Segoe UI',sans-serif;"
     top = [picture(image, b["alt"])] if image else []
-    fig = picture(figure, b["figure"]["alt"], *size(os.path.join(FOLDER, b["figure"]["image"]))) if figure else ""
+    figs = [(f.get("under"), picture(u, f["alt"], *size(os.path.join(FOLDER, f["image"])))) for f, u in zip(b.get("figures", []), figures)]
     out = [f'<p style="{font}font-size:14px;font-weight:700;color:#0f4c5c;">News brief. What we know as of {day:%B} {day.day}, {day.year}</p>',
            f'<p style="font-size:21px;line-height:1.6;">{esc(b["lead"])}</p>']
-    if fig and not b["figure"].get("under"): out.append(fig)
+    out += [tag for under, tag in figs if not under]
     out += compare_html(b["compare"], {**LABELS, **b.get("labels", {})}) if b.get("compare") else []
     for s in b.get("sections", []):
         out.append(f'<h2 style="margin:36px 0 8px;">{esc(s["heading"])}</h2>')
-        if fig and b["figure"].get("under") == s["heading"]: out.append(fig)
         for v in s["voices"]:
             out.append(f'<p style="border-top:1px solid #b9cdd3;padding-top:12px;margin:12px 0;line-height:1.6;"><strong><a href="{esc(v["url"])}">{esc(v["name"])}</a></strong> ({esc(v["where"])}): {esc(v["text"])}</p>')
     out.append(f'<p style="background:#e5eef0;padding:16px 18px;margin:28px 0;line-height:1.6;"><strong>Our note:</strong> {esc(b["note"])}</p>')
     out.append(f'<p style="font-size:20px;font-weight:700;">{esc(b["question"])}</p>')
     if earlier:
         out.append(f'<p>Also on this story: <a href="{esc(earlier[1])}">{esc(earlier[0])}</a></p>')
+    for under, tag in figs:
+        if under: out.insert(next(i for i, x in enumerate(out) if x.startswith("<h2") and x.endswith(f">{esc(under)}</h2>")) + 1, tag)
     links = ", ".join(f'<a href="{esc(s["url"])}">{esc(s["name"])}</a>' for s in b["sources"])
     out.append(f'<p style="{font}font-size:14px;color:#47606a;">Also read for this brief: {links}. These are possibilities, not settled facts, and the story may have changed since.</p>')
     return "<!-- wp:html -->\n" + "\n".join(['<div style="max-width:760px;margin:0 auto;">'] + top + out + ["</div>"]) + "\n<!-- /wp:html -->"
@@ -117,10 +118,14 @@ def lint(b):
     if "?" not in b["title"] + b["lead"]: bad.append("no question in the title or opening")
     if re.search(r"[\uac00-\ud7a3]", json.dumps(b, ensure_ascii=False)): bad.append("not all English")
     if re.search(r"(?i)\b(breaking|shocking|experts?|analysts?|guaranteed|you won.t believe)\b", t): bad.append("banned word")
-    fig = b.get("figure")
-    if fig and not (fig.get("image") and fig.get("alt")): return bad + ["figure needs an image and alt text"]
-    if fig and fig.get("under") and fig["under"] not in [s["heading"] for s in b.get("sections", [])]: bad.append("figure has no such heading to go under")
-    for name in [b["image"]] + ([fig["image"]] if fig else []):
+    figs = b.get("figures", [])
+    if not all(f.get("image") and f.get("alt") for f in figs): return bad + ["figure needs an image and alt text"]
+    if len(figs) > 2: bad.append("more than 3 images slows the page")
+    names = [b["image"]] + [f["image"] for f in figs]
+    if len(set(names)) < len(names): bad.append("same image used twice")
+    heads = [s["heading"] for s in b.get("sections", []) + b.get("compare", [])]
+    if any(f.get("under") and f["under"] not in heads for f in figs): bad.append("figure has no such heading to go under")
+    for name in names:
         img = os.path.join(FOLDER, name)
         if not os.path.isfile(img): bad.append("image file missing")
         elif open(img, "rb").read(3) != b"\xff\xd8\xff": bad.append("image is not a JPEG")
@@ -213,11 +218,9 @@ def restyle(site, briefs):
         same = lambda name, url: bool(re.search("/" + re.escape(name.rsplit(".", 1)[0]) + r"(-\d+)?\.jpe?g$", url))
         cover, image = p.get("featured_media"), (site.get(f"media/{p['featured_media']}") if p.get("featured_media") else {}).get("source_url") or ""
         if not same(b["image"], image): cover, image = upload(site, b["slug"], b["image"], b["alt"])
-        figure = None
-        if b.get("figure"):
-            figure = next((u for u in re.findall(r'<img src="([^"]+)"', old) if same(b["figure"]["image"], u)), None)
-            if not figure: _, figure = upload(site, b["slug"], b["figure"]["image"], b["figure"]["alt"])
-        body = render(b, None, image, figure)
+        used = re.findall(r'<img src="([^"]+)"', old)
+        figures = [next((u for u in used if same(f["image"], u)), None) or upload(site, b["slug"], f["image"], f["alt"])[1] for f in b.get("figures", [])]
+        body = render(b, None, image, figures)
         if body == old.strip() and cover == p["featured_media"]: print(f"SAME     {b['slug']}"); continue
         site.post(f"posts/{p['id']}", {"content": body, "featured_media": cover})
         now = site.get(f"posts/{p['id']}?context=edit")
@@ -321,8 +324,8 @@ def main(now=None):
                           extra={"Content-Disposition": f'attachment; filename="{b["image"]}"', "Content-Type": "image/jpeg"})
         if not media or not media.get("id"): raise Stop(f"{b['slug']}: image upload failed. This brief and later ones were not created.")
         site.post(f"media/{media['id']}", {"alt_text": b["alt"]})
-        figure = upload(site, b["slug"], b["figure"]["image"], b["figure"]["alt"])[1] if b.get("figure") else None
-        body = render(b, earlier if earlier and earlier[2] == b["topic"] else None, media.get("source_url"), figure)
+        figures = [upload(site, b["slug"], f["image"], f["alt"])[1] for f in b.get("figures", [])]
+        body = render(b, earlier if earlier and earlier[2] == b["topic"] else None, media.get("source_url"), figures)
         made = site.post("posts", {"title": b["title"], "slug": b["slug"], "content": body, "excerpt": b["excerpt"], "status": "future",
                                    "date_gmt": f"{t:%Y-%m-%dT%H:%M:%S}", "categories": [cat_id], "featured_media": media["id"]})
         pid, p = (made or {}).get("id"), None
