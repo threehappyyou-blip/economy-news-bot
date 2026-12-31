@@ -31,6 +31,24 @@ def esc(s):
     return html.escape(s, quote=True)
 
 
+LINK = re.compile(r"\[([^\]]+)\]\((https?://[^)\s]+)\)")
+
+
+def flow(s):
+    """Escaped text; [words](https://...) becomes a link."""
+    out, at = [], 0
+    for m in LINK.finditer(s):
+        out += [esc(s[at:m.start()]), f'<a href="{esc(m[2])}">{esc(m[1])}</a>']
+        at = m.end()
+    return "".join(out) + esc(s[at:])
+
+
+def told(b):
+    """The running story as (plain text, links)."""
+    ps = [x for part in b.get("story", []) for x in part["paragraphs"]]
+    return " ".join(LINK.sub(r"\1", x) for x in ps), [m[2] for x in ps for m in LINK.finditer(x)]
+
+
 def voices_of(b):
     """Every outlet quoted, whether the brief is a list of voices or a side-by-side comparison."""
     return [v for s in b.get("sections", []) for v in s["voices"]] + [v for c in b.get("compare", []) for k in ("for", "against") for v in c[k]]
@@ -70,11 +88,14 @@ def render(b, earlier=None, image=None, figures=()):
     day = dt.date.fromisoformat(b["as_of"])
     font = "font-family:system-ui,-apple-system,'Segoe UI',sans-serif;"
     top = [picture(image, b["alt"])] if image else []
-    figs = [(f.get("under"), picture(u, f["alt"], *size(os.path.join(FOLDER, f["image"])))) for f, u in zip(b.get("figures", []), figures)]
+    figs = [((f.get("under"), f.get("end")), picture(u, f["alt"], *size(os.path.join(FOLDER, f["image"])))) for f, u in zip(b.get("figures", []), figures)]
     out = [f'<p style="{font}font-size:14px;font-weight:700;color:#0f4c5c;">News brief. What we know as of {day:%B} {day.day}, {day.year}</p>',
            f'<p style="font-size:21px;line-height:1.6;">{esc(b["lead"])}</p>']
-    out += [tag for under, tag in figs if not under]
+    out += [tag for (under, _), tag in figs if not under]
     out += compare_html(b["compare"], {**LABELS, **b.get("labels", {})}) if b.get("compare") else []
+    for s in b.get("story", []):
+        out.append(f'<h2 style="margin:36px 0 8px;">{esc(s["heading"])}</h2>')
+        out += [f'<p style="font-size:18px;line-height:1.7;">{flow(x)}</p>' for x in s["paragraphs"]]
     for s in b.get("sections", []):
         out.append(f'<h2 style="margin:36px 0 8px;">{esc(s["heading"])}</h2>')
         for v in s["voices"]:
@@ -83,15 +104,18 @@ def render(b, earlier=None, image=None, figures=()):
     out.append(f'<p style="font-size:20px;font-weight:700;">{esc(b["question"])}</p>')
     if earlier:
         out.append(f'<p>Also on this story: <a href="{esc(earlier[1])}">{esc(earlier[0])}</a></p>')
-    for under, tag in figs:
-        if under: out.insert(next(i for i, x in enumerate(out) if x.startswith("<h2") and x.endswith(f">{esc(under)}</h2>")) + 1, tag)
+    for (under, end), tag in figs:
+        if not under: continue
+        at = next(i for i, x in enumerate(out) if x.startswith("<h2") and x.endswith(f">{esc(under)}</h2>")) + 1
+        while end and at < len(out) and out[at].startswith('<p style="font-size:18px'): at += 1  # after the story, not before it
+        out.insert(at, tag)
     links = ", ".join(f'<a href="{esc(s["url"])}">{esc(s["name"])}</a>' for s in b["sources"])
     out.append(f'<p style="{font}font-size:14px;color:#47606a;">Also read for this brief: {links}. These are possibilities, not settled facts, and the story may have changed since.</p>')
     return "<!-- wp:html -->\n" + "\n".join(['<div style="max-width:760px;margin:0 auto;">'] + top + out + ["</div>"]) + "\n<!-- /wp:html -->"
 
 
 def text_of(b):
-    return " ".join([b["title"], b["excerpt"], b["lead"], b["note"], b["question"]] + [s["heading"] for s in b.get("sections", [])]
+    return " ".join([b["title"], b["excerpt"], b["lead"], b["note"], b["question"]] + [s["heading"] for s in b.get("sections", []) + b.get("story", [])] + [told(b)[0]]
                     + [c[k] for c in b.get("compare", []) for k in ("heading", "short", "verdict", "settle")] + [v["text"] for v in voices_of(b)])
 
 
@@ -99,19 +123,19 @@ def lint(b):
     """Problems that stop a brief. Quality rules, not tricks: thin or one-sided briefs do not go out."""
     need = ("slug", "topic", "title", "excerpt", "as_of", "image", "alt", "lead", "note", "question", "sources")
     bad = [f"missing {k}" for k in need if not b.get(k)]
-    if not (b.get("sections") or b.get("compare")): bad.append("missing sections or compare")
+    if not (b.get("sections") or b.get("compare") or b.get("story")): bad.append("missing sections, compare or story")
     if bad:
         return bad
     for c in b.get("compare", []):
         if not all(c.get(k) for k in ("short", "verdict", "heading", "for", "against", "settle")):
             return ["every comparison needs both sides, a verdict and what would settle it"]
     voices = voices_of(b)
-    urls = [v["url"] for v in voices] + [s["url"] for s in b["sources"]]
-    n = len(re.sub(r"[^\w\s’'-]", " ", " ".join([b["lead"], b["note"]] + [v["text"] for v in voices] + [c["settle"] for c in b.get("compare", [])])).split())
+    urls = told(b)[1] + [v["url"] for v in voices] + [s["url"] for s in b["sources"]]
+    n = len(re.sub(r"[^\w\s’'-]", " ", " ".join([b["lead"], b["note"], told(b)[0]] + [v["text"] for v in voices] + [c["settle"] for c in b.get("compare", [])])).split())
     t = text_of(b)
     if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", b["slug"]): bad.append("bad slug")
     if not 180 <= n <= 700: bad.append(f"body is {n} words, want 180 to 700")
-    if len({urlparse(v["url"]).netloc for v in voices}) < 4: bad.append("needs at least 4 different outlets")
+    if len({urlparse(u).netloc for u in told(b)[1] + [v["url"] for v in voices]}) < 4: bad.append("needs at least 4 different outlets")
     if any(not u.startswith("https://") for u in urls): bad.append("every link must be https")
     if len(b["title"]) > 72: bad.append(f"title is {len(b['title'])} characters, max 72")
     if len(b["excerpt"]) > 155: bad.append(f"description is {len(b['excerpt'])} characters, max 155")
@@ -123,8 +147,12 @@ def lint(b):
     if len(figs) > 2: bad.append("more than 3 images slows the page")
     names = [b["image"]] + [f["image"] for f in figs]
     if len(set(names)) < len(names): bad.append("same image used twice")
-    heads = [s["heading"] for s in b.get("sections", []) + b.get("compare", [])]
+    heads = [s["heading"] for s in b.get("sections", []) + b.get("compare", []) + b.get("story", [])]
     if any(f.get("under") and f["under"] not in heads for f in figs): bad.append("figure has no such heading to go under")
+    if b.get("not_before"):
+        try: ok = dt.datetime.fromisoformat(b["not_before"]).utcoffset() is not None
+        except ValueError: ok = False
+        if not ok: bad.append("not_before needs a date, time and offset")
     for name in names:
         img = os.path.join(FOLDER, name)
         if not os.path.isfile(img): bad.append("image file missing")
@@ -283,14 +311,16 @@ def main(now=None):
         return failed
 
     have = site.recent()
-    ready = []
+    ready, earlier = [], None
     for b in briefs:
         bad = lint(b)
         if bad:
             failed = 1; print(f"FIX      {b['_file']}: {'; '.join(bad)}"); continue
         here = site.by_slug(b["slug"])
         if here:
-            print(f"SKIP     {b['slug']}: already on the site ({here[0]['status']})"); continue
+            print(f"SKIP     {b['slug']}: already on the site ({here[0]['status']})")
+            if here[0]["status"] == "publish": earlier = (b["title"], f"{site.url}/{b['slug']}/", b["topic"])
+            continue
         twin = next((p for p in have if same_story(b["title"], (p["title"].get("raw") or p["title"].get("rendered", "")))), None)
         if twin:
             failed = 1; print(f"FIX      {b['slug']}: too close to an existing post ({twin['slug']})"); continue
@@ -300,7 +330,12 @@ def main(now=None):
             print(f"WAITING  {b['slug']}: not approved yet"); continue
         ready.append(b)
 
-    plan = list(zip(ready, slots([when(p) for p in have], len(ready), now, per_day, os.environ.get("START") == "now"))) if ready else []
+    plan, taken = [], [when(p) for p in have]
+    for b in ready:
+        start = now
+        if b.get("not_before"): start = max(now, dt.datetime.fromisoformat(b["not_before"]) - dt.timedelta(minutes=30))
+        t = slots(taken, 1, start, per_day, os.environ.get("START") == "now" and start == now and not plan)[0]
+        plan.append((b, t)); taken.append(t)
     go = []
     for b, t in plan:
         limit = dt.datetime.combine(dt.date.fromisoformat(b["as_of"]), dt.time(23, 59), ET) + MAX_AGE
@@ -318,7 +353,6 @@ def main(now=None):
     cat = site.get(f"categories?slug={CATEGORY[1]}")
     cat_id = cat[0]["id"] if cat else (site.post("categories", {"name": CATEGORY[0], "slug": CATEGORY[1]}) or {}).get("id")
     if not cat_id: raise Stop("Could not make the category. No post was created.")
-    earlier = None
     for b, t in go:
         media = site.post("media", data=open(os.path.join(FOLDER, b["image"]), "rb").read(),
                           extra={"Content-Disposition": f'attachment; filename="{b["image"]}"', "Content-Type": "image/jpeg"})
